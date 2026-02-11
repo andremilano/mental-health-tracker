@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mental Health Tracker - Lacak Kesehatan Mentalmu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'pastel-red': {
+                            50: '#fff5f5',
+                            100: '#ffe3e3',
+                            200: '#ffc9c9',
+                            300: '#ffa8a8',
+                            400: '#ff8787',
+                            500: '#ff6b6b',
+                            600: '#fa5252',
+                            700: '#f03e3e',
+                        },
+                        'pastel-pink': {
+                            50: '#fff0f6',
+                            100: '#ffdeeb',
+                            200: '#fcc2d7',
+                            300: '#faa2c1',
+                            400: '#f783ac',
+                            500: '#f06595',
+                        }
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #fafafa;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #ffffff 0%, #fff5f5 100%);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 107, 107, 0.1);
+        }
+        .mood-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .mood-card:hover {
+            transform: translateY(-2px);
+        }
+        .mood-card.selected {
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe3e3 100%);
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.15);
+        }
+        .trigger-chip {
+            transition: all 0.2s ease;
+        }
+        .trigger-chip:hover {
+            transform: scale(1.02);
+        }
+        .trigger-chip.selected {
+            background: #ff6b6b;
+            color: white;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen antialiased"
+    <!-- Login Page -->
+    <div id="loginPage" class="flex items-center justify-center min-h-screen p-4">
+        <div class="w-full max-w-md">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-pastel-red-500 to-pastel-pink-500 rounded-2xl mb-4 shadow-lg shadow-pastel-red-200">
+                    <span class="text-3xl">🧠</span>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900 mb-1">Selamat Datang</h1>
+                <p class="text-gray-500 text-sm">Masuk ke akun Anda</p>
+            </div>
+            
+            <div class="glass-card rounded-3xl p-8 shadow-xl">
+                <div id="loginError" class="hidden bg-red-50 text-red-600 px-4 py-3 rounded-2xl mb-5 text-sm font-medium"></div>
+                <form id="loginForm" class="space-y-5">
+                    <div>
+                        <label for="loginEmail" class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                        <input type="email" id="loginEmail" required 
+                            class="w-full px-4 py-3.5 bg-white border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-pastel-red-500 focus:border-transparent transition-all text-sm placeholder:text-gray-400"
+                            placeholder="nama@email.com">
+                    </div>
+                    <div>
+                        <label for="loginPassword" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                        <input type="password" id="loginPassword" required 
+                            class="w-full px-4 py-3.5 bg-white border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-pastel-red-500 focus:border-transparent transition-all text-sm placeholder:text-gray-400"
+                            placeholder="••••••••">
+                    </div>
+                    <button type="submit" 
+                        class="w-full bg-gradient-to-r from-pastel-red-500 to-pastel-pink-500 text-white font-semibold py-3.5 rounded-2xl hover:shadow-lg hover:shadow-pastel-red-200 transition-all duration-200 text-sm">
+                        Masuk
+                    </button>
+                </form>
+                <div class="mt-6 text-center">
+                    <span class="text-sm text-gray-600">Belum punya akun? </span>
+                    <a href="#" id="showRegister" class="text-sm font-semibold text-pastel-red-600 hover:text-pastel-red-700 transition-colors">Daftar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Page -->
+    <div id="registerPage" class="hidden flex items-center justify-center min-h-screen p-4">
+        <div class="w-full max-w-md">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-pastel-red-500 to-pastel-pink-500 rounded-2xl mb-4 shadow-lg shadow-pastel-red-200">
+                    <span class="text-3xl">🧠</span>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900 mb-1">Buat Akun</h1>
+                <p class="text-gray-500 text-sm">Mulai perjalanan kesehatan mental Anda</p>
+            </div>
+            
+            <div class="glass-card rounded-3xl p-8 shadow-xl">
+                <div id="registerError" class="hidden bg-red-50 text-red-600 px-4 py-3 rounded-2xl mb-5 text-sm font-medium"></div>
+                <form id="registerForm" class="space-y-5">
+                    <div>
+                        <label for="registerNama" class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap</label>
+                        <input type="text" id="registerNama" required 
+                            class="w-full px-4 py-3.5 bg-white border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-pastel-red-500 focus:border-transparent transition-all text-sm placeholder:text-gray-400"
+                            placeholder="John Doe">
+                    </div>
+                    <div>
+                        <label for="registerEmail" class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                        <input type="email" id="registerEmail" required 
+                            class="w-full px-4 py-3.5 bg-white border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-pastel-red-500 focus:border-transparent transition-all text-sm placeholder:text-gray-400"
+                            placeholder="nama@email.com">
+                    </div>
+                    <div>
+                        <label for="registerPassword" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                        <input type="password" id="registerPassword" required minlength="6" 
+                            class="w-full px-4 py-3.5 bg-white border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-pastel-red-500 focus:border-transparent transition-all text-sm placeholder:text-gray-400"
+                            placeholder="Minimal 6 karakter">
+                    </div>
+                    <button type="submit" 
+                        class="w-full bg-gradient-to-r from-pastel-red-500 to-pastel-pink-500 text-white font-semibold py-3.5 rounded-2xl hover:shadow-lg hover:shadow-pastel-red-200 transition-all duration-200 text-sm">
+                        Daftar Sekarang
+                    </button>
+                </form>
+                <div class="mt-6 text-center">
+                    <span class="text-sm text-gray-600">Sudah punya akun? </span>
+                    <a href="#" id="showLogin" class="text-sm font-semibold text-pastel-red-600 hover:text-pastel-red-700 transition-colors">Masuk</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="hidden max-w-6xl mx-auto p-4 md:p-6">
+        <!-- Navbar -->
+        <nav class="glass-card rounded-3xl shadow-sm p-4 md:p-6 mb-6">
+            <div class="flex justify-between items-center flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-pastel-red-500 to-pastel-pink-500 rounded-xl flex items-center justify-center shadow-md">
+                        <span class="text-xl">🧠</span>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-gray-900">Mental Health</h1>
+                        <p class="text-xs text-gray-500">Track your wellness</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="hidden md:flex items-center gap-2 px-4 py-2 bg-gray-50 rounded-xl">
+                        <div class="w-8 h-8 bg-gradient-to-br from-pastel-red-400 to-pastel-pink-400 rounded-lg flex items-center justify-center text-white text-sm font-semibold">
+                            <span id="userInitial"></span>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700" id="userName"></span>
+                    </div>
+                    <button id="logoutBtn" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-all">
+                        Keluar
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Tabs -->
+        <div class="glass-card rounded-3xl shadow-sm p-2 mb-6 flex gap-2 overflow-x-auto">
+            <button class="tab flex-1 min-w-[140px] px-5 py-3 rounded-2xl font-medium transition-all text-sm whitespace-nowrap bg-gradient-to-r from-pastel-red-500 to-pastel-pink-500 text-white" data-tab="journal">
+                <span class="mr-2">📝</span>Journal
+            </button>
+            <button class="tab flex-1 min-w-[140px] px-5 py-3 rounded-2xl font-medium transition-all text-sm whitespace-nowrap text-gray-600 hover:bg-gray-50" data-tab="dashboard-tab">
+                <span class="mr-2">📊</span>Dashboard
+            </button>
+            <button class="tab flex-1 min-w-[140px] px-5 py-3 rounded-2xl font-medium transition-all text-sm whitespace-nowrap text-gray-600 hover:bg-gray-50" data-tab="analytics">
+                <span class="mr-2">💡</span>Insights
+            </button>
+        </div>
+
+        <!-- Journal Tab -->
+        <div id="journal" class="tab-content space-y-6">
+            <div class="glass-card rounded-3xl shadow-sm p-6 md:p-8">
+                <h2 class="text-xl font-bold text-gray-900 mb-6">Bagaimana perasaanmu hari ini?</h2>
+                <form id="moodForm" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-4">Pilih mood</label>
+                        <div class="grid grid-cols-5 md:grid-cols-10 gap-2 md:gap-3">
+                            <div class="mood-option mood-card cursor-pointer p-3 md:p-4 border border-gray-200 rounded-2xl text-center bg-white hover:border-pastel-red-300" data-mood="1">
+                                <span class="text-2xl md:text-3xl block mb-1">😢</span>
+                                <span class="text-[10px] md:text-xs font-medium text-gray-500 block">1</span>
+                            </div>
+                            <div class="mood-option mood-card cursor-pointer p-3 md:p-4 border border-gray-200 rounded-2xl text-center bg-white hover:border-pastel-red-300" data-mood="2">
+                                <span class="text-2xl md:text-3xl block mb-1">😞</span>
+                                <span class="text-[10px] md:text-xs font-medium text-gray-500 block">2</span>
+                            </div>
+                            <div class="mood-option mood-card cursor-pointer p-3 md:p-4 border border-gray-200 rounded-2xl text-center bg-white hover:border-pastel-red-300" data-mood="3">
+                                <span class="text-2xl md:text-3xl block mb-1">😐</span>
+                                <span class="text-[10px] md:text-xs font-medium text-gray-500 block">3</span>
+                            </div>
+                            <div class="mood-option mood-card cursor-pointer p-3 md:p-4 border border-gray-200 rounded-2xl text-center bg-white hover:border-pastel-red-300" data-mood="4">
+                                <span class="text-2xl md:text-3xl block mb-1">🙂</span>
+                                <span class="text-[10px] md:text-xs font-medium text-gray-500 block">4</span>
+                            </div>
+                            <div class="mood-option mood-card cursor-pointer p-3 md:p-4 border border-gray-200 rounded-2xl text-center bg-white hover:border-pastel-red-300" data-mood="5">
+                                <span class="text-2xl md:text-3xl block mb-1">😃</span>
+                                <span class="text-[10px] md:text-xs font-medium text-gray-500 block">5</span>
+                            </div>
+                            <div class="mood-option mood-card cursor-pointer p-3 md:p-4 border border-gray-200 rounded-2xl text-center bg-white hover:border-pastel-red-300" data-mood="6">
+                                <span class="text-2xl md:text-3xl block mb-1">😄</span>
+                                <span class="text-[10px] md:text-xs font-medium text-gray-500 block">6</span>
+                            </div>
+                            <div class="mood-option mood-card cursor-pointer p-3 md:p-4 border border-gray-200 rounded-2xl text-center bg-white hover:border-pastel-red-300" data-mood="7">
+                                <span class="text-2xl md:text-3xl block mb-1">🤗</span>
+                                <span class="text-[10px] md:text-xs font-medium text-gray-500 block">7</span>
+                            </div>
+                            <div class="mood-option mood-card cursor-pointer p-3 md:p-4 border border-gray-200 rounded-2xl text-center bg-white hover:border-pastel-red-300" data-mood="8">
+                                <span class="text-2xl md:text-3xl block mb-1">🥰</span>
+                                <span class="text-[10px] md:text-xs font-medium text-gray-500 block">8</span>
+                            </div>
+                            <div class="mood-option mood-card cursor-pointer p-3 md:p-4 border border-gray-200 rounded-2xl text-center bg-white hover:border-pastel-red-300" data-mood="9">
+                                <span class="text-2xl md:text-3xl block mb-1">🌟</span>
+                                <span class="text-[10px] md:text-xs font-medium text-gray-500 block">9</span>
+                            </div>
+                            <div class="mood-option mood-card cursor-pointer p-3 md:p-4 border border-gray-200 rounded-2xl text-center bg-white hover:border-pastel-red-300" data-mood="10">
+                                <span class="text-2xl md:text-3xl block mb-1">🎉</span>
+                                <span class="text-[10px] md:text-xs font-medium text-gray-500 block">10</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-4">Apa yang mempengaruhi?</label>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
+                            <div class="trigger-option trigger-chip cursor-pointer px-4 py-3 border border-gray-200 rounded-2xl text-center text-sm font-medium text-gray-700 bg-white hover:border-pastel-red-300" data-trigger="Pekerjaan">Pekerjaan</div>
+                            <div class="trigger-option trigger-chip cursor-pointer px-4 py-3 border border-gray-200 rounded-2xl text-center text-sm font-medium text-gray-700 bg-white hover:border-pastel-red-300" data-trigger="Hubungan">Hubungan</div>
+                            <div class="trigger-option trigger-chip cursor-pointer px-4 py-3 border border-gray-200 rounded-2xl text-center text-sm font-medium text-gray-700 bg-white hover:border-pastel-red-300" data-trigger="Kesehatan">Kesehatan</div>
+                            <div class="trigger-option trigger-chip cursor-pointer px-4 py-3 border border-gray-200 rounded-2xl text-center text-sm font-medium text-gray-700 bg-white hover:border-pastel-red-300" data-trigger="Keuangan">Keuangan</div>
+                            <div class="trigger-option trigger-chip cursor-pointer px-4 py-3 border border-gray-200 rounded-2xl text-center text-sm font-medium text-gray-700 bg-white hover:border-pastel-red-300" data-trigger="Kurang Tidur">Kurang Tidur</div>
+                            <div class="trigger-option trigger-chip cursor-pointer px-4 py-3 border border-gray-200 rounded-2xl text-center text-sm font-medium text-gray-700 bg-white hover:border-pastel-red-300" data-trigger="Stres">Stres</div>
+                            <div class="trigger-option trigger-chip cursor-pointer px-4 py-3 border border-gray-200 rounded-2xl text-center text-sm font-medium text-gray-700 bg-white hover:border-pastel-red-300" data-trigger="Kelelahan">Kelelahan</div>
+                            <div class="trigger-option trigger-chip cursor-pointer px-4 py-3 border border-gray-200 rounded-2xl text-center text-sm font-medium text-gray-700 bg-white hover:border-pastel-red-300" data-trigger="Keluarga">Keluarga</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="moodNote" class="block text-sm font-medium text-gray-700 mb-3">Catatan (opsional)</label>
+                        <textarea id="moodNote" placeholder="Ceritakan tentang hari ini..." 
+                            class="w-full px-4 py-3 border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-pastel-red-500 focus:border-transparent resize-none bg-white text-sm placeholder:text-gray-400" 
+                            rows="4"></textarea>
+                    </div>
+
+                    <input type="hidden" id="entryId">
+                    <input type="hidden" id="selectedMood">
+                    <button type="submit" class="w-full bg-gradient-to-r from-pastel-red-500 to-pastel-pink-500 text-white font-semibold py-3.5 rounded-2xl hover:shadow-lg hover:shadow-pastel-red-200 transition-all duration-200 text-sm" id="submitMoodBtn">
+                        Simpan Mood
+                    </button>
+                </form>
+            </div>
+
+            <div class="glass-card rounded-3xl shadow-sm p-6 md:p-8">
+                <h2 class="text-xl font-bold text-gray-900 mb-6">Riwayat Journal</h2>
+                <div id="journalList" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard-tab" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="glass-card rounded-3xl p-6 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <p class="text-sm font-medium text-gray-600">Rata-rata Mood</p>
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pastel-red-100 to-pastel-pink-100 flex items-center justify-center">
+                            <span class="text-xl">📊</span>
+                        </div>
+                    </div>
+                    <p class="text-3xl font-bold text-gray-900" id="avgMoodStat">-</p>
+                    <p class="text-xs text-gray-500 mt-1">dari skala 10</p>
+                </div>
+                <div class="glass-card rounded-3xl p-6 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <p class="text-sm font-medium text-gray-600">Total Journal</p>
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pastel-red-100 to-pastel-pink-100 flex items-center justify-center">
+                            <span class="text-xl">📝</span>
+                        </div>
+                    </div>
+                    <p class="text-3xl font-bold text-gray-900" id="totalEntriesStat">-</p>
+                    <p class="text-xs text-gray-500 mt-1">catatan tersimpan</p>
+                </div>
+                <div class="glass-card rounded-3xl p-6 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <p class="text-sm font-medium text-gray-600">Mood Bulan Ini</p>
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pastel-red-100 to-pastel-pink-100 flex items-center justify-center">
+                            <span class="text-xl">📅</span>
+                        </div>
+                    </div>
+                    <p class="text-3xl font-bold text-gray-900" id="monthMoodStat">-</p>
+                    <p class="text-xs text-gray-500 mt-1">rata-rata bulan ini</p>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-3xl shadow-sm p-6 md:p-8">
+                <h2 class="text-lg font-bold text-gray-900 mb-6">Tren Mood 30 Hari</h2>
+                <div class="h-[300px]">
+                    <canvas id="moodChart"></canvas>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-3xl shadow-sm p-6 md:p-8">
+                <h2 class="text-lg font-bold text-gray-900 mb-6">Distribusi Mood</h2>
+                <div class="h-[300px]">
+                    <canvas id="distributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analytics" class="tab-content hidden space-y-6">
+            <div class="glass-card rounded-3xl shadow-sm p-6 md:p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pastel-red-100 to-pastel-pink-100 flex items-center justify-center">
+                        <span class="text-xl">🔍</span>
+                    </div>
+                    <h2 class="text-lg font-bold text-gray-900">Insights & Analisis</h2>
+                </div>
+                <ul id="insightsList" class="space-y-3"></ul>
+            </div>
+
+            <div class="glass-card rounded-3xl shadow-sm p-6 md:p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-green-100 to-emerald-100 flex items-center justify-center">
+                        <span class="text-xl">💡</span>
+                    </div>
+                    <h2 class="text-lg font-bold text-gray-900">Tips untuk Kamu</h2>
+                </div>
+                <ul id="copingTipsList" class="space-y-3"></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="sticky top-0 glass-card border-b border-gray-100 p-6 flex justify-between items-center rounded-t-3xl z-10">
+                <h2 class="text-xl font-bold text-gray-900">Edit Journal</h2>
+                <button class="close-modal w-10 h-10 flex items-center justify-center rounded-xl hover:bg-gray-100 transition-colors text-2xl text-gray-400 hover:text-gray-600" id="closeEditModal">&times;</button>
+            </div>
+            <div class="p-6 space-y-6">
+                <form id="editMoodForm" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-4">Mood</label>
+                        <div id="editMoodScale" class="grid grid-cols-5 md:grid-cols-10 gap-2 md:gap-3">
+                            <div class="mood-option mood-card cursor-pointer p-3 md:p-4 border border-gray-200 rounded-2xl text-center bg-white hover:border-pastel-red-300" data-mood="1">
+                                <span class="text-2xl md:text-3xl block mb-1">😢</span>
+                                <span class="text-xs font-medium text-gray-500 block">1</span>
+                            </div>
+                            <div class="mood-option mood-card cursor-pointer p-3 md:p-4 border border-gray-200 rounded-2xl text-center bg-white hover:border-pastel-red-300" data-mood="2">
+                                <span class="text-2xl md:text-3xl block mb-1">😞</span>
+                                <span class="text-xs font-medium text-gray-500 block">2</span>
+                            </div>
+                            <div class="mood-option mood-card cursor-pointer p-3 md:p-4 border border-gray-200 rounded-2xl text-center bg-white hover:border-pastel-red-300" data-mood="3">
+                                <span class="text-2xl md:text-3xl block mb-1">😐</span>
+                                <span class="text-xs font-medium text-gray-500 block">3</span>
+                            </div>
+                            <div class="mood-option mood-card cursor-pointer p-3 md:p-4 border border-gray-200 rounded-2xl text-center bg-white hover:border-pastel-red-300" data-mood="4">
+                                <span class="text-2xl md:text-3xl block mb-1">🙂</span>
+                                <span class="text-xs font-medium text-gray-500 block">4</span>
+                            </div>
+                            <div class="mood-option mood-card cursor-pointer p-3 md:p-4 border border-gray-200 rounded-2xl text-center bg-white hover:border-pastel-red-300" data-mood="5">
+                                <span class="text-2xl md:text-3xl block mb-1">😃</span>
+                                <span class="text-xs font-medium text-gray-500 block">5</span>
+                            </div>
+                            <div class="mood-option mood-card cursor-pointer p-3 md:p-4 border border-gray-200 rounded-2xl text-center bg-white hover:border-pastel-red-300" data-mood="6">
+                                <span class="text-2xl md:text-3xl block mb-1">😄</span>
+                                <span class="text-xs font-medium text-gray-500 block">6</span>
+                            </div>
+                            <div class="mood-option mood-card cursor-pointer p-3 md:p-4 border border-gray-200 rounded-2xl text-center bg-white hover:border-pastel-red-300" data-mood="7">
+                                <span class="text-2xl md:text-3xl block mb-1">🤗</span>
+                                <span class="text-xs font-medium text-gray-500 block">7</span>
+                            </div>
+                            <div class="mood-option mood-card cursor-pointer p-3 md:p-4 border border-gray-200 rounded-2xl text-center bg-white hover:border-pastel-red-300" data-mood="8">
+                                <span class="text-2xl md:text-3xl block mb-1">🥰</span>
+                                <span class="text-xs font-medium text-gray-500 block">8</span>
+                            </div>
+                            <div class="mood-option mood-card cursor-pointer p-3 md:p-4 border border-gray-200 rounded-2xl text-center bg-white hover:border-pastel-red-300" data-mood="9">
+                                <span class="text-2xl md:text-3xl block mb-1">🌟</span>
+                                <span class="text-xs font-medium text-gray-500 block">9</span>
+                            </div>
+                            <div class="mood-option mood-card cursor-pointer p-3 md:p-4 border border-gray-200 rounded-2xl text-center bg-white hover:border-pastel-red-300" data-mood="10">
+                                <span class="text-2xl md:text-3xl block mb-1">🎉</span>
+                                <span class="text-xs font-medium text-gray-500 block">10</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-4">Pemicu</label>
+                        <div id="editTriggersGrid" class="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
+                            <div class="trigger-option trigger-chip cursor-pointer px-4 py-3 border border-gray-200 rounded-2xl text-center text-sm font-medium text-gray-700 bg-white hover:border-pastel-red-300" data-trigger="Pekerjaan">Pekerjaan</div>
+                            <div class="trigger-option trigger-chip cursor-pointer px-4 py-3 border border-gray-200 rounded-2xl text-center text-sm font-medium text-gray-700 bg-white hover:border-pastel-red-300" data-trigger="Hubungan">Hubungan</div>
+                            <div class="trigger-option trigger-chip cursor-pointer px-4 py-3 border border-gray-200 rounded-2xl text-center text-sm font-medium text-gray-700 bg-white hover:border-pastel-red-300" data-trigger="Kesehatan">Kesehatan</div>
+                            <div class="trigger-option trigger-chip cursor-pointer px-4 py-3 border border-gray-200 rounded-2xl text-center text-sm font-medium text-gray-700 bg-white hover:border-pastel-red-300" data-trigger="Keuangan">Keuangan</div>
+                            <div class="trigger-option trigger-chip cursor-pointer px-4 py-3 border border-gray-200 rounded-2xl text-center text-sm font-medium text-gray-700 bg-white hover:border-pastel-red-300" data-trigger="Kurang Tidur">Kurang Tidur</div>
+                            <div class="trigger-option trigger-chip cursor-pointer px-4 py-3 border border-gray-200 rounded-2xl text-center text-sm font-medium text-gray-700 bg-white hover:border-pastel-red-300" data-trigger="Stres">Stres</div>
+                            <div class="trigger-option trigger-chip cursor-pointer px-4 py-3 border border-gray-200 rounded-2xl text-center text-sm font-medium text-gray-700 bg-white hover:border-pastel-red-300" data-trigger="Kelelahan">Kelelahan</div>
+                            <div class="trigger-option trigger-chip cursor-pointer px-4 py-3 border border-gray-200 rounded-2xl text-center text-sm font-medium text-gray-700 bg-white hover:border-pastel-red-300" data-trigger="Keluarga">Keluarga</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="editMoodNote" class="block text-sm font-medium text-gray-700 mb-3">Catatan</label>
+                        <textarea id="editMoodNote" class="w-full px-4 py-3 border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-pastel-red-500 focus:border-transparent resize-none bg-white text-sm placeholder:text-gray-400" rows="4"></textarea>
+                    </div>
+
+                    <input type="hidden" id="editEntryId">
+                    <input type="hidden" id="editSelectedMood">
+                    <input type="hidden" id="editEntryDate">
+                    <button type="submit" class="w-full bg-gradient-to-r from-pastel-red-500 to-pastel-pink-500 text-white font-semibold py-3.5 rounded-2xl hover:shadow-lg hover:shadow-pastel-red-200 transition-all duration-200 text-sm">
+                        Simpan Perubahan
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
